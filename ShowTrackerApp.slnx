@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="ShowTracker.Application/ShowTracker.ApplicationBusiness.csproj" />
+  <Project Path="ShowTracker.Domain/ShowTracker.Domain.csproj" />
+  <Project Path="ShowTracker.Infrastructure/ShowTracker.Infrastructure.csproj" />
+  <Project Path="ShowTracker.Mobile/ShowTracker.Mobile.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="ShowTracker.Web/ShowTracker.Web.csproj" Id="dba7450b-3808-4812-8415-39b33e0501e2" />
+</Solution>

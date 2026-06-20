@@ -1,0 +1,66 @@
+﻿@page "/add-show"
+
+@using ShowTracker.Domain.Entities
+
+@inject ShowTracker.Application.Interfaces.IShowTrackerAzureRepository ShowTrackerAzureRepository
+@inject NavigationManager NavigationManager
+
+<h3>Add Show</h3>
+
+<EditForm Model="Show" OnValidSubmit="Save">
+    <div class="mb-3">
+        <label>Show Name</label>
+        <InputText class="form-control" @bind-Value="Show.Name" />
+    </div>
+
+    <div class="mb-3">
+        <label>Streaming Service</label>
+        <InputText class="form-control" @bind-Value="Show.StreamingService" />
+    </div>
+
+    <div class="mb-3">
+        <label>Air Day</label>
+        <InputSelect class="form-control" @bind-Value="Show.AirDay">
+            @foreach (var day in Enum.GetValues<DayOfWeek>())
+            {
+                <option value="@day">@day</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="mb-3">
+        <label>Air Time</label>
+        <input type="time" class="form-control" @bind="Show.AirTime" />
+    </div>
+
+    <div class="mb-3">
+        <label>Season Start Date</label>
+        <input type="date" class="form-control" @bind="Show.SeasonStartDate" />
+    </div>
+
+    <div class="mb-3">
+        <label>Active</label>
+        <InputCheckbox class="form-check-input" @bind-Value="Show.IsActive" />
+    </div>
+
+    <button class="btn btn-success">Save</button>
+    <a class="btn btn-secondary" href="/">Cancel</a>
+</EditForm>
+
+@code {
+    private Show Show = new();
+    private DateOnly defaultSeasonStartDate = DateOnly.FromDateTime(DateTime.Now);
+    private TimeOnly defaultTime = TimeOnly.Parse("08:00 PM");
+
+    protected override async Task OnInitializedAsync()
+    {
+        Show.SeasonStartDate = defaultSeasonStartDate;
+        Show.AirTime = defaultTime;
+    }
+
+    private async Task Save()
+    {
+        await ShowTrackerAzureRepository.AddAsync(Show);
+        NavigationManager.NavigateTo("/");
+    }
+}

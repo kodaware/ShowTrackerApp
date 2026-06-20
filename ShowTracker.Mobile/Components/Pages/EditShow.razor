@@ -1,0 +1,98 @@
+@page "/edit-show/{Id:guid}"
+
+@using ShowTracker.Domain.Entities
+
+@inject ShowTracker.Application.Interfaces.IShowTrackerAzureRepository ShowTrackerAzureRepository
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<h3>Edit Show</h3>
+
+@if (Show != null)
+{
+    <EditForm Model="Show" OnValidSubmit="Save">
+        <div class="mb-3">
+            <label>Show Name</label>
+            <InputText class="form-control" @bind-Value="Show.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label>Stream Service</label>
+            <InputText class="form-control" @bind-Value="Show.StreamingService" />
+        </div>
+
+        <div class="mb-3">
+            <label>Air Day</label>
+            <InputSelect class="form-control" @bind-Value="Show.AirDay">
+                @foreach (var day in Enum.GetValues<DayOfWeek>())
+                {
+                    <option value="@day">@day</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Air Time</label>
+            <input type="time" class="form-control" @bind="Show.AirTime" />
+        </div>
+
+        <div class="mb-3">
+            <label>Season Start Date</label>
+            <input type="date" class="form-control" @bind="Show.SeasonStartDate" />
+        </div>
+
+        <div class="mb-3">
+            <label>Active</label>
+            <InputCheckbox class="form-check-input" @bind-Value="Show.IsActive" />
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Save</button>
+            <a class="btn btn-secondary" href="/">Cancel</a>  
+            <button type="button" class="btn btn-danger ms-auto" @onclick="HandleDelete">Delete</button>
+        </div>
+    </EditForm>
+}
+else
+{
+    <p>Loading...</p>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private Show? Show;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Show = await ShowTrackerAzureRepository.GetByIdAsync(Id);
+
+        if (Show == null)
+        {
+            NavigationManager.NavigateTo("/not-found");
+        }
+    }
+
+    private async Task Save()
+    {
+        if (Show != null)
+        {
+            await ShowTrackerAzureRepository.UpdateAsync(Show);
+            NavigationManager.NavigateTo("/");
+        }
+    }   
+
+    private async Task HandleDelete()
+    {
+        if (Show != null)
+        {
+            bool confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to delete this item?");
+            if (confirmed)
+            {
+                await ShowTrackerAzureRepository.DeleteAsync(Show.Id);
+                NavigationManager.NavigateTo("/");
+            }
+        }
+    }
+}

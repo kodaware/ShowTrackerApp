@@ -1,0 +1,76 @@
+@page "/show-list"
+
+@using ShowTracker.Domain.Entities
+
+@inject ShowTracker.Application.Interfaces.IShowTrackerAzureRepository ShowTrackerAzureRepository
+@inject NavigationManager NavigationManager
+
+<h1>All Shows</h1>
+
+<div class="d-flex justify-content-between mb-3">
+    <button class="btn btn-primary mb-3"
+            @onclick='() => NavigationManager.NavigateTo("/")'>
+        Current Shows
+    </button>
+
+    <button class="btn btn-secondary mb-3"
+            @onclick='() => NavigationManager.NavigateTo("/add-show")'>
+        Add Show
+    </button>
+</div>
+
+@if (Shows.Any())
+{
+    @foreach (var show in Shows)
+    {
+        <div class="list-group">
+            <a href="#" @onclick='() => NavigationManager.NavigateTo($"/edit-show/{show.Id}")'
+                   class="list-group-item list-group-item-action flex-column align-items-start mb-3 @(show.IsActive ? "" : "list-group-item-danger")">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1 font-weight-bold">@show.Name</h5>
+                    <small>
+                        @if (show.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </small>
+                </div>
+                <p class="mb-1">@show.AirDay<span>s</span> @@ @show.AirTime</p>
+                <p class="mb-1">@show.StreamingService</p>
+
+                @if (IsNewSeason(show))
+                {
+                    <p class="mb-1">New Season Starts: @show.SeasonStartDate</p>
+                }
+            </a>
+        </div>
+    }
+}
+else
+{
+    <p class="text-muted">No shows found. <a href="/add-show">Add a show</a> to get started.</p>
+}
+
+@code {
+    private List<Show> Shows = new();
+    private DateOnly defaultSeasonStartDate = DateOnly.Parse("0001-01-01");
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shows = await ShowTrackerAzureRepository.GetAllShowsAsync();
+    }
+
+    private bool IsNewSeason(Show show)
+    {
+        if (show.SeasonStartDate > defaultSeasonStartDate &&
+            show.SeasonStartDate > DateOnly.FromDateTime(DateTime.Now))
+        {
+            return true;
+        }
+        return false;
+    }
+}
